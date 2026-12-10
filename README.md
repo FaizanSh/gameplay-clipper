@@ -12,6 +12,16 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -u .\clipper_v02.py "path\to\gameplay.mp4" --out runs\demo --clips 5 --transcribe
 ```
 
+One-command runners create the environment on first use and open the output folder:
+
+```powershell
+.\runme-windows.ps1 "C:\path\to\gameplay.mp4" -Clips 5          # Windows (add -AnalyzeOnly to skip rendering)
+```
+
+```bash
+./runme-macos.sh "/path/to/gameplay.mp4" --clips 5              # macOS (needs: brew install ffmpeg python@3.11)
+```
+
 Licensed under MIT. Sample outputs are not included in the repository.
 
 Use the [Windows runbook](RUNBOOK.md) for setup, commands, feedback, and recovery. `clipper_v02.py` is the new entry point. `clipper.py` is the original v0.1 fixed-window baseline.
