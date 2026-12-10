@@ -1,0 +1,8 @@
+numpy>=1.26,<3
+opencv-python>=4.8
+scenedetect[opencv]>=0.6.4
+matplotlib>=3.8
+# Optional: install to transcribe speech locally:
+# faster-whisper>=1.1
+# Optional: install to rank candidates using LM Studio:
+# requests>=2.31

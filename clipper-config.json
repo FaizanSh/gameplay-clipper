@@ -1,0 +1,8 @@
+{
+  "clips": 5,
+  "source_targets": {
+    "action": 2,
+    "dialogue": 2,
+    "audio": 1
+  }
+}

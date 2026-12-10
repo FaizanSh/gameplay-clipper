@@ -1,0 +1,136 @@
+<div id="clipper-v02-walkthrough">
+  <style>
+    #clipper-v02-walkthrough { color: var(--foreground); display: grid; gap: calc(var(--font-size-base) * 1); }
+    #clipper-v02-walkthrough section { display: grid; gap: calc(var(--font-size-base) * .75); }
+    #clipper-v02-walkthrough section[hidden] { display: none; }
+    #clipper-v02-walkthrough label { display: grid; gap: calc(var(--font-size-base) * .35); }
+    #clipper-v02-walkthrough select { max-width: 24em; }
+    #clipper-v02-walkthrough .track { background: var(--muted); border-radius: 4px; height: 12px; position: relative; overflow: hidden; }
+    #clipper-v02-walkthrough .track > span { position: absolute; top: 0; bottom: 0; background: var(--series, var(--viz-series-1)); }
+    #clipper-v02-walkthrough .track > .flag { inset-block: 0; width: 2px; background: var(--foreground); }
+    #clipper-v02-walkthrough .ends, #clipper-v02-walkthrough .legend { display: flex; flex-wrap: wrap; gap: .45em 1em; }
+    #clipper-v02-walkthrough .ends { justify-content: space-between; }
+    #clipper-v02-walkthrough .legend > span { display: inline-flex; gap: .45em; align-items: center; }
+    #clipper-v02-walkthrough .swatch { background: var(--series, var(--viz-series-1)); width: .75em; height: .75em; display: inline-block; border-radius: 2px; }
+    #clipper-v02-walkthrough .audio { --series: var(--viz-series-2); }
+    #clipper-v02-walkthrough .dialogue { --series: var(--viz-series-3); }
+    #clipper-v02-walkthrough .flag { --series: var(--foreground); }
+    #clipper-v02-walkthrough .error { --series: var(--destructive); }
+    #clipper-v02-walkthrough .plot { height: 96px; width: 100%; display: block; }
+    #clipper-v02-walkthrough .trace { fill: none; stroke: var(--series, var(--viz-series-1)); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+    #clipper-v02-walkthrough .gridline { stroke: var(--border); vector-effect: non-scaling-stroke; }
+    #clipper-v02-walkthrough .cut { stroke: var(--foreground); stroke-dasharray: 3 3; opacity: .65; vector-effect: non-scaling-stroke; }
+    #clipper-v02-walkthrough .bars { display: grid; grid-template-columns: minmax(5em, auto) 1fr auto; gap: .65em .8em; align-items: center; }
+    #clipper-v02-walkthrough .words { display: flex; align-items: stretch; flex-wrap: wrap; gap: .65em; }
+    #clipper-v02-walkthrough .word { border-bottom: 2px solid var(--viz-series-3); display: grid; padding-bottom: .25em; }
+    #clipper-v02-walkthrough .frame { display: flex; flex-wrap: wrap; align-items: center; gap: 1em; }
+    #clipper-v02-walkthrough .frame img { display: block; width: min(43%, 170px); height: auto; }
+    #clipper-v02-walkthrough .frame dl { flex: 1 1 10em; }
+    #clipper-v02-walkthrough dl, #clipper-v02-walkthrough dd { margin: 0; }
+    #clipper-v02-walkthrough dt:not(:first-child) { margin-top: .6em; }
+  </style>
+  <label>
+    Algorithm step
+    <select class="form-select" id="clipper-stage">
+      <option>1. Check the source</option>
+      <option>2. Measure activity</option>
+      <option>3. Timestamp speech</option>
+      <option>4. Propose candidates</option>
+      <option>5. Find clip boundaries</option>
+      <option>6. Score dialogue</option>
+      <option>7. Select clips</option>
+      <option>8. Render the Short</option>
+      <option>9. Review and rerender</option>
+    </select>
+  </label>
+  <div aria-live="polite">
+    <section data-stage="0">
+      <h2>One recording, one source timeline</h2>
+      <div class="track" role="img" aria-label="Source recording from zero to 14 minutes 50 seconds"><span style="left:0;width:100%"></span></div>
+      <div class="ends text-muted text-small tabular-nums"><span>0:00</span><span>14:50</span></div>
+      <div class="legend"><span>Video stream</span><span>Audio stream</span><span>Saved source fingerprint</span></div>
+    </section>
+    <section data-stage="1" hidden>
+      <h2>Motion and sound on the same clock</h2>
+      <div class="legend"><span><i class="swatch"></i>Motion</span><span><i class="swatch audio"></i>Audio energy</span><span><i class="swatch flag"></i>Scene cut</span></div>
+      <svg class="plot" role="img" aria-label="One-second display samples from source seconds 305 to 319. Motion peaks at 312 seconds as audio energy stays close to zero." viewBox="0 0 140 100" preserveAspectRatio="none">
+        <line class="gridline" x1="0" x2="140" y1="16" y2="16"/><line class="gridline" x1="0" x2="140" y1="88" y2="88"/>
+        <line class="cut" x1="41.1" x2="41.1" y1="10" y2="94"/>
+        <polyline class="trace" points="0,52 10,53 20,52 30,67 40,75 50,58 60,47 70,16 80,16 90,20 100,30 110,49 120,56 130,45 140,84"/>
+        <polyline class="trace audio" points="0,48 10,60 20,52 30,33 40,88 50,88 60,88 70,87 80,88 90,88 100,84 110,87 120,88 130,76 140,86"/>
+      </svg>
+      <div class="ends text-muted text-small tabular-nums"><span>305 s</span><span>Source time · normalized activity 0–1</span><span>319 s</span></div>
+      <div>1,781 samples at 0.5-second intervals · 91 detected scene cuts</div>
+    </section>
+    <section data-stage="2" hidden>
+      <h2>Words tied to source time</h2>
+      <div class="words tabular-nums" aria-label="Example word start times for the line I'm going to enjoy my life">
+        <span class="word">I’m <small class="text-small text-muted">67.30 s</small></span><span class="word">going <small class="text-small text-muted">67.42 s</small></span><span class="word">to <small class="text-small text-muted">67.50 s</small></span><span class="word">enjoy <small class="text-small text-muted">67.58 s</small></span><span class="word">my <small class="text-small text-muted">68.04 s</small></span><span class="word">life. <small class="text-small text-muted">68.30 s</small></span>
+      </div>
+      <div>318 transcript segments · Example sentence ends at 68.68 s</div>
+    </section>
+    <section data-stage="3" hidden>
+      <h2>149 candidate windows</h2>
+      <div class="bars tabular-nums" role="img" aria-label="29 action windows, 30 audio windows, 90 dialogue windows">
+        <span>Action</span><div class="track"><span style="left:0;width:32.2%"></span></div><span>29</span>
+        <span>Audio</span><div class="track"><span class="audio" style="left:0;width:33.3%"></span></div><span>30</span>
+        <span>Dialogue</span><div class="track"><span class="dialogue" style="left:0;width:100%"></span></div><span>90</span>
+      </div>
+    </section>
+    <section data-stage="4" hidden>
+      <h2>Clip 01 retains the context around the event</h2>
+      <div class="track" role="img" aria-label="The export runs from 305 to 335.13 seconds. The detected action starts at 309.5, peaks at 312, and settles at 316.5 seconds.">
+        <span style="left:0;width:100%;opacity:.25"></span><span style="left:14.94%;width:23.23%"></span><span class="flag" style="left:23.23%"></span>
+      </div>
+      <div class="ends text-muted text-small tabular-nums"><span>305.00 s · Clip starts</span><span>335.13 s · Clip ends</span></div>
+      <div class="legend tabular-nums"><span><i class="swatch"></i>Event 309.50–316.50 s</span><span><i class="swatch flag"></i>Peak 312.00 s</span></div>
+      <div>15 s minimum · 35 s preferred · 55 s preferred upper bound · 90 s hard maximum</div>
+    </section>
+    <section data-stage="5" hidden>
+      <h2>24 dialogue-bearing windows sent to Qwen</h2>
+      <div class="track" role="img" aria-label="21 usable ratings and three rejected responses"><span style="left:0;width:87.5%"></span><span class="error" style="left:87.5%;width:12.5%"></span></div>
+      <div class="legend"><span><i class="swatch"></i>21 usable ratings</span><span><i class="swatch error"></i>3 rejected responses</span></div>
+      <div>Clip 03 · <strong>70/100</strong> dialogue rating · <strong>0.0435/1</strong> normalized motion at its peak</div>
+    </section>
+    <section data-stage="6" hidden>
+      <h2>Five selected ranges across the recording</h2>
+      <div class="track" role="img" aria-label="Five nonoverlapping clips in source order: clip 03 at 61.22–79.14 seconds, clip 05 at 116.50–141.94, clip 01 at 305–335.13, clip 02 at 607.54–625.30, and clip 04 at 673–691.56.">
+        <span class="dialogue" style="left:6.877%;width:2.013%"></span><span style="left:13.088%;width:2.858%"></span><span style="left:34.263%;width:3.385%"></span><span class="audio" style="left:68.250%;width:1.995%"></span><span class="audio" style="left:75.604%;width:2.085%"></span>
+      </div>
+      <div class="ends text-muted text-small tabular-nums"><span>0:00</span><span>14:50</span></div>
+      <div class="legend tabular-nums"><span><i class="swatch"></i>2 action</span><span><i class="swatch audio"></i>2 audio</span><span><i class="swatch dialogue"></i>1 dialogue</span></div>
+      <div>17.76–30.13 s per clip · zero overlapping ranges</div>
+    </section>
+    <section data-stage="7" hidden>
+      <h2>Clip 03 as exported</h2>
+      <div class="frame">
+        <img width="216" height="384" src="data:image/jpeg;base64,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" alt="Rendered clip with full landscape gameplay above a synchronized caption on the blurred portrait background">
+        <dl>
+          <dt>1080 × 1920 portrait</dt><dd class="text-muted">Landscape gameplay over dark blur</dd>
+          <dt>Caption example</dt><dd class="text-muted tabular-nums">Source 67.30–68.68 s → clip 6.08–7.46 s</dd>
+          <dt>Representative frame</dt><dd class="text-muted tabular-nums">Source 69.94 s · thumbnail</dd>
+          <dt>Output</dt><dd class="text-muted">H.264 + AAC · SRT · draft title and description</dd>
+        </dl>
+      </div>
+    </section>
+    <section data-stage="8" hidden>
+      <h2>Saved selection → human review → export</h2>
+      <dl>
+        <dt>Publishable</dt><dd class="text-muted">Eligible for an approval-only render</dd>
+        <dt>Needs editing</dt><dd class="text-muted">Review wording or timing and regenerate</dd>
+        <dt>Reject</dt><dd class="text-muted">Excluded from the approval-only render</dd>
+      </dl>
+      <div class="legend"><span>Saved ranges</span><span>Saved word timings</span><span>Rerender uses the source footage</span></div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('clipper-v02-walkthrough');
+  const control = root.querySelector('#clipper-stage');
+  const panels = root.querySelectorAll('[data-stage]');
+  const update = () => panels.forEach((panel, index) => { panel.hidden = index !== control.selectedIndex; });
+  control.addEventListener('change', update);
+  update();
+})();
+</script>
